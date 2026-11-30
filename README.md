@@ -15,10 +15,10 @@ where `delta_j` is the squared distance from its centre to the nearest other cen
 
 ## Follow-up: net-gain revival
 
-A cost-based revival rule proposed for FAISS on the day before our paper
+A cost-based revival rule proposed for FAISS on the day before our paper and merged on 22 November 2026
 ([pull request #5915](https://github.com/facebookresearch/faiss/pull/5915)) is considerably stronger than distance-aware
 revival on our benchmarks. Our follow-up paper, *Revive What Pays: Evidence-Weighted Net-Gain Revival for Mini-Batch
-k-Means*, builds on it: a move is made only if the predicted gain of the split is more likely than not to exceed the
+k-Means* ([arXiv:2611.36708](https://arxiv.org/abs/2611.36708)), builds on it: a move is made only if the predicted gain of the split is more likely than not to exceed the
 predicted cost of the removal, with every estimate weighted by its evidence. Its code, protocols and records are in
 [eyal-weiss/emeans-net-gain-revival](https://github.com/eyal-weiss/emeans-net-gain-revival).
 
