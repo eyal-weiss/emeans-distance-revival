@@ -62,7 +62,9 @@ class Index:
         return self.em.get((arm, ds, k, init, T), {})
 
     def lloyd(self, ds, k, init):
-        return self.ll.get((ds, k, init), {})
+        # The protocol fixes the Lloyd@25 reference at seeds 0-9 (0-2 for the embedding datasets);
+        # Amendment 4 also ran Lloyd@25 for seeds 10-29 (k-means++), which are not part of it.
+        return {s: r for s, r in self.ll.get((ds, k, init), {}).items() if s < 10}
 
 
 def med(x):

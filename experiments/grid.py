@@ -132,6 +132,19 @@ def all_jobs():
                 for T in (1, 2, 5, 10):
                     for arm in MAIN_ARMS:
                         J.append(_job("A4", "emeans", ds, k, seed, "random", T, arm))
+    # ---------------- Amendment 4 (version 2 of the paper): appended, original keys unchanged
+    # Z1: seeds 10-29 for household power and Shuttle at T=2 from random starts
+    for ds in ("power_z", "shuttle_z"):
+        for k in (256, 1024):
+            for seed in range(10, 30):
+                for arm in ("count", "off", "near"):
+                    J.append(_job("Z1", "emeans", ds, k, seed, "random", 2, arm))
+    # Z2: seeds 10-29 for k-means++ starts at k=1024, T=2, on four held-out datasets (with Lloyd@25)
+    for ds in ("kdd_z", "geonames", "msd_z", "census_z"):
+        for seed in range(10, 30):
+            J.append(_job("Z2", "lloyd", ds, 1024, seed, "kmpp"))
+            for arm in ("count", "off", "near"):
+                J.append(_job("Z2", "emeans", ds, 1024, seed, "kmpp", 2, arm))
     return J
 
 

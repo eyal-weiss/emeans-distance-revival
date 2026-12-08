@@ -59,3 +59,24 @@ We then found a bias in the corrected estimate. When a split created a centre, A
 - **Change.** The estimate now divides by a separate EMA of the counts behind G_j, and the two restart together at birth.
 - **Re-run:** every utility-estimate run (records tagged `impl=exact_v3`), the diagnostic and the timings.
 - **Unchanged:** all other arms, which do not read these statistics.
+
+## Amendment 4 (written before the runs it describes; used in version 2 of the paper)
+With 10 paired seeds, the smallest attainable two-sided Wilcoxon signed-rank p-value is 2/2^10 = 0.00195, which Holm
+multiplies by up to 272, the size of the held-out family (≥ 0.5). Every 10-seed configuration is therefore
+non-significant by construction, however consistent (e.g. 10/0/0 wins). The affected claims that the paper states in
+its abstract or main text are household power and Shuttle (Table 2; 10 seeds) and k-means++ initialization with
+k = 1024 (the k-means++ table at 2 passes; 10 seeds).
+
+Same configurations, methods, metrics and tests; more seeds only:
+- **Z1:** household power and Shuttle, k ∈ {256, 1024}, T = 2 passes, random starts: seeds 10–29 for count, off and
+  near (30 seeds in total, as for the other datasets of Table 2).
+- **Z2:** k-means++ starts, k = 1024, T = 2, held-out datasets KDD Cup 1999, GeoNames, YearPredictionMSD and US Census
+  1990: seeds 10–29 for count, off and near, and Lloyd@25 from the same k-means++ centres (scikit-learn
+  `kmeans_plusplus`, `random_state` = seed, as before).
+- **Analysis unchanged:** Wilcoxon signed-rank, two-sided, Holm within the held-out family. Configurations with
+  other numbers of passes keep 10 seeds and are reported as descriptive.
+
+**Note added after the runs.** The amendment was adopted after its runs had finished; had it not been adopted, they
+would not have been used. Version 2 of the paper therefore also reports the configurations it extended on the 20
+added seeds alone (`experiments/amend4_table.py`). As in Amendment 1, the Lloyd@25 reference of the tables stays at
+seeds 0–9.

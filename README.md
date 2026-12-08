@@ -45,7 +45,7 @@ print(km.n_splits, km.n_protected)
 
 ## GPU: FAISS's PyTorch e-means and o-means
 
-> The paper evaluates the CPU class above only, in both of its arXiv versions; the code of version 1 is tag [`arxiv-v1`](https://github.com/eyal-weiss/emeans-distance-revival/tree/arxiv-v1). The GPU classes below were added after version 1 and are not evaluated in the paper. They implement the same rule with the same parameters (tau_near = 4, W = 2 epochs) and were validated in a smaller study (450 runs, below). They are a first implementation, not tuned for speed.
+> The paper evaluates the CPU class above only, in both of its arXiv versions; the code of version 1 is tag [`arxiv-v1`](https://github.com/eyal-weiss/emeans-distance-revival/tree/arxiv-v1), and that of version 2 is tag [`arxiv-v2`](https://github.com/eyal-weiss/emeans-distance-revival/tree/arxiv-v2). The GPU classes below were added after version 1 and are not evaluated in the paper. They implement the same rule with the same parameters (tau_near = 4, W = 2 epochs) and were validated in a smaller study (450 runs, below). They are a first implementation, not tuned for speed.
 
 - `DistanceAwareRevivalTorchEmeans` (`distance_revival.torch_emeans`): a subclass of FAISS 1.16's PyTorch `Emeans` (`faiss.contrib.e_means.Emeans`) for one CUDA GPU. It keeps the library's CUDA-graph replay of the training step.
 - `OmeansDistanceRevival` (`distance_revival.omeans`): [o-means](https://owlgebra.ai/blog/o-means/) (Bajaj, Nupur and Garg, 2026; code in the FAISS fork [owlgebra-ai/faiss](https://github.com/owlgebra-ai/faiss), `contrib/o_means`) is a GPU k-means for large k that keeps e-means' training loop and revival rule and replaces its assignment step with a two-level search. This class runs o-means with the distance-aware rule in place of its revival rule; everything else is o-means'. Tested with o-means at commit `9ecbf0c`.
@@ -96,9 +96,9 @@ Python 3.12, `faiss-cpu==1.16.0`, `numpy`, `scikit-learn` (experiments), `scipy`
 
 ## Reproducing the paper
 
-These steps reproduce version 1 of the paper. Version 2 adds runs under a fourth amendment of the protocol (20 more seeds for the configurations behind its main claims) and further tables; that amendment, those runs and the scripts for version 2's tables are not in this repository.
+These steps reproduce both versions of the paper. Version 2 adds the runs of the protocol's fourth amendment (20 more seeds for the configurations behind its main claims, `results/amend4.jsonl.gz`) and a table of those seeds alone (`experiments/amend4_table.py`). Version 2 also compares the rule with the cost-based revival of FAISS pull request #5915 and runs a two-center counterexample of Assylbekov (2026); those runs used a build of that pull request and are not in this repository.
 
-- **Protocol.** `protocol.md` is the experimental protocol, frozen before the runs, with its three amendments.
+- **Protocol.** `protocol.md` is the experimental protocol, frozen before the runs, with its four amendments, each written before the runs it describes.
 - **Data.** Run `bash experiments/download.sh` with `BENCH` pointing to FAISS's `benchs/e_means` at commit `81e083c8ac6ee1024337a843748b08a5071bd228` (2026-11-10), which provides the e-means paper's own splits and fingerprints. It downloads and prepares every dataset into `$DISTANCE_REVIVAL_DATA/<name>/{train,test}.npy`, each with a `meta.json` that records sources, row counts and SHA-256 checksums:
   - KDD Cup 1999: figshare file 5976045;
   - US Census 1990, YearPredictionMSD, household power and Shuttle: UCI;
@@ -106,8 +106,8 @@ These steps reproduce version 1 of the paper. Version 2 adds runs under a fourth
   - Covertype: scikit-learn;
   - DEEP 1M, DEEP 10M and SPACEV 1M: via the paper's downloader;
   - SIFT 1M: a range request on BIGANN.
-- **Runs.** `experiments/grid.py count` lists the grid. `experiments/grid.py run --host H --workers 8 --threads 4 --out RUNDIR` runs every job assigned to host group `H`. We split the grid over two machines, `host_a` and `host_b`; run both groups on one machine to cover everything. `--only E1,E2,...` selects experiments (including the amendment's `A1`–`A4`), and `--arm exact` selects the re-runs of the utility-estimate arm (Amendments 2 and 3). Results are appended to `RUNDIR/results.jsonl` and runs resume automatically.
-- **Analysis.** Put every `results.jsonl` under one folder, one subfolder each (for example by symbolic links), then run `experiments/analyze.py THAT_FOLDER PAPERDIR`. It writes all tables, figures and in-text numbers, and the latest corrected exact-arm records (`impl=exact_v3`, Amendment 3) supersede the earlier ones automatically. The released records are in `results/runs.jsonl.gz` (see `results/README.md`).
+- **Runs.** `experiments/grid.py count` lists the grid. `experiments/grid.py run --host H --workers 8 --threads 4 --out RUNDIR` runs every job assigned to host group `H`. We split the grid over two machines, `host_a` and `host_b`; run both groups on one machine to cover everything. `--only E1,E2,...` selects experiments (including those of the amendments: `A1`–`A4`, and `Z1` and `Z2` for version 2), and `--arm exact` selects the re-runs of the utility-estimate arm (Amendments 2 and 3). Results are appended to `RUNDIR/results.jsonl` and runs resume automatically.
+- **Analysis.** Put every `results.jsonl` under one folder, one subfolder each (for example by symbolic links), then run `experiments/analyze.py THAT_FOLDER PAPERDIR`. It writes all tables, figures and in-text numbers, and the latest corrected exact-arm records (`impl=exact_v3`, Amendment 3) supersede the earlier ones automatically. The released records are in `results/runs.jsonl.gz`, and those of the fourth amendment in `results/amend4.jsonl.gz`; `results/README.md` gives the commands for each version. `experiments/amend4_table.py` writes the table of the added seeds.
 - **Other scripts.**
   - `experiments/timing.py`: overhead measurements.
   - `experiments/diag.py`: the bound-versus-utility diagnostic.
