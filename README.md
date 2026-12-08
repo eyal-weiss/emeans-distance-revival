@@ -45,7 +45,7 @@ print(km.n_splits, km.n_protected)
 
 ## GPU: FAISS's PyTorch e-means and o-means
 
-> The arXiv paper (v1) evaluates the CPU class above only; the code of that version is tag [`arxiv-v1`](https://github.com/eyal-weiss/emeans-distance-revival/tree/arxiv-v1). The GPU classes below were added after the paper. They implement the same rule with the same parameters (tau_near = 4, W = 2 epochs) and were validated in a smaller study (450 runs, below). They are a first implementation, not tuned for speed.
+> The paper evaluates the CPU class above only, in both of its arXiv versions; the code of version 1 is tag [`arxiv-v1`](https://github.com/eyal-weiss/emeans-distance-revival/tree/arxiv-v1). The GPU classes below were added after version 1 and are not evaluated in the paper. They implement the same rule with the same parameters (tau_near = 4, W = 2 epochs) and were validated in a smaller study (450 runs, below). They are a first implementation, not tuned for speed.
 
 - `DistanceAwareRevivalTorchEmeans` (`distance_revival.torch_emeans`): a subclass of FAISS 1.16's PyTorch `Emeans` (`faiss.contrib.e_means.Emeans`) for one CUDA GPU. It keeps the library's CUDA-graph replay of the training step.
 - `OmeansDistanceRevival` (`distance_revival.omeans`): [o-means](https://owlgebra.ai/blog/o-means/) (Bajaj, Nupur and Garg, 2026; code in the FAISS fork [owlgebra-ai/faiss](https://github.com/owlgebra-ai/faiss), `contrib/o_means`) is a GPU k-means for large k that keeps e-means' training loop and revival rule and replaces its assignment step with a two-level search. This class runs o-means with the distance-aware rule in place of its revival rule; everything else is o-means'. Tested with o-means at commit `9ecbf0c`.
@@ -95,6 +95,8 @@ print(om.revival_stats)
 Python 3.12, `faiss-cpu==1.16.0`, `numpy`, `scikit-learn` (experiments), `scipy` and `matplotlib` (analysis). Exact versions are in `requirements.txt`. The GPU classes also need PyTorch and Triton (`requirements-gpu.txt`, see above).
 
 ## Reproducing the paper
+
+These steps reproduce version 1 of the paper. Version 2 adds runs under a fourth amendment of the protocol (20 more seeds for the configurations behind its main claims) and further tables; that amendment, those runs and the scripts for version 2's tables are not in this repository.
 
 - **Protocol.** `protocol.md` is the experimental protocol, frozen before the runs, with its three amendments.
 - **Data.** Run `bash experiments/download.sh` with `BENCH` pointing to FAISS's `benchs/e_means` at commit `81e083c8ac6ee1024337a843748b08a5071bd228` (2026-11-10), which provides the e-means paper's own splits and fingerprints. It downloads and prepares every dataset into `$DISTANCE_REVIVAL_DATA/<name>/{train,test}.npy`, each with a `meta.json` that records sources, row counts and SHA-256 checksums:
